@@ -344,8 +344,8 @@ def main():
     parser.add_argument(
         "-o", "--output",
         type=str,
-        default="out_md",
-        help="出力ディレクトリ（デフォルト: out_md）"
+        default="obsidian",
+        help="出力ディレクトリ（デフォルト: obsidian）"
     )
     parser.add_argument(
         "--api-key",

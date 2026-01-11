@@ -1,6 +1,7 @@
 # 出力ディレクトリ
 out_md/
 output/
+obsidian/
 # 出力されたMarkdownファイルを除外（README.mdは含める）
 *.md
 !README.md

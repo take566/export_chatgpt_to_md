@@ -7,6 +7,7 @@ ChatGPTとClaudeの会話履歴をPythonでMarkdownに一括変換し、ロー�
 - ChatGPTの**公式データエクスポート**で取得できる `conversations.json` を、**UTF-8のMarkdownに一括変換**
 - **Claudeの会話履歴にも対応**（JSON形式でエクスポートしたデータを変換可能）
 - **外部API不要・追加ライブラリ不要・ローカル完結**（requestsライブラリが必要な場合があります）
+- **デフォルトで`obsidian`ディレクトリに出力**（ObsidianなどのMarkdownベースのノートアプリで直接使用可能）
 - 2つの出力モードに対応：
   - `per_month`：**月ごと（YYYY-MM）**に会話を束ねて出力（まずはこれがおすすめ）
   - `per_chat`：**会話ごと**に1ファイルで出力（会話単位で管理したい人向け）
@@ -47,11 +48,11 @@ ChatGPTの設定から **Export data** を実行 → メールのリンクから
 #### ChatGPTの会話履歴を変換する場合
 
 ```bash
-# 月ごとに出力（デフォルト）
+# 月ごとに出力（デフォルト: obsidianディレクトリに出力）
 ./export-chatgpt.sh conversations.json
 
-# チャットごとに出力
-./export-chatgpt.sh conversations.json --mode per_chat -o out_md
+# チャットごとに出力（カスタム出力ディレクトリを指定する場合）
+./export-chatgpt.sh conversations.json --mode per_chat -o custom_output
 ```
 
 #### Claudeの会話履歴を変換する場合
@@ -59,19 +60,22 @@ ChatGPTの設定から **Export data** を実行 → メールのリンクから
 **重要**: Claude APIには会話履歴を直接取得するエンドポイントがないため、ClaudeのWebインターフェースから会話履歴をエクスポートしてJSONファイルとして保存する必要があります。
 
 ```bash
-# 月ごとに出力（デフォルト）
+# 月ごとに出力（デフォルト: obsidianディレクトリに出力）
 ./export-claude.sh claude_conversations.json
 
-# チャットごとに出力
-./export-claude.sh claude_conversations.json --mode per_chat -o out_md
+# チャットごとに出力（カスタム出力ディレクトリを指定する場合）
+./export-claude.sh claude_conversations.json --mode per_chat -o custom_output
 ```
 
 #### 汎用スクリプトを使用する場合
 
 ```bash
-# サービスを明示的に指定
-./export.sh conversations.json --service chatgpt --mode per_month -o out_md
-./export.sh claude_conversations.json --service claude --mode per_chat -o out_md
+# サービスを明示的に指定（デフォルト: obsidianディレクトリに出力）
+./export.sh conversations.json --service chatgpt --mode per_month
+./export.sh claude_conversations.json --service claude --mode per_chat
+
+# カスタム出力ディレクトリを指定する場合
+./export.sh conversations.json --service chatgpt --mode per_month -o custom_output
 ```
 
 ### Pythonスクリプトを直接実行する場合
@@ -81,19 +85,28 @@ ChatGPTの設定から **Export data** を実行 → メールのリンクから
 ##### 月ごと（YYYY-MM）に会話をまとめて出力する場合
 
 ```bash
-python export_chatgpt_to_md.py conversations.json --service chatgpt --mode per_month -o out_md
+# デフォルト: obsidianディレクトリに出力
+python export_chatgpt_to_md.py conversations.json --service chatgpt --mode per_month
+
+# カスタム出力ディレクトリを指定する場合
+python export_chatgpt_to_md.py conversations.json --service chatgpt --mode per_month -o custom_output
 ```
 
 または、実行可能にした場合：
 
 ```bash
-./export_chatgpt_to_md.py conversations.json --service chatgpt --mode per_month -o out_md
+# デフォルト: obsidianディレクトリに出力
+./export_chatgpt_to_md.py conversations.json --service chatgpt --mode per_month
 ```
 
 ##### チャットごとに1ファイルで出力する場合
 
 ```bash
-python export_chatgpt_to_md.py conversations.json --service chatgpt --mode per_chat -o out_md
+# デフォルト: obsidianディレクトリに出力
+python export_chatgpt_to_md.py conversations.json --service chatgpt --mode per_chat
+
+# カスタム出力ディレクトリを指定する場合
+python export_chatgpt_to_md.py conversations.json --service chatgpt --mode per_chat -o custom_output
 ```
 
 #### Claudeの会話履歴を変換する場合
@@ -103,13 +116,21 @@ python export_chatgpt_to_md.py conversations.json --service chatgpt --mode per_c
 ##### 月ごと（YYYY-MM）に会話をまとめて出力する場合
 
 ```bash
-python export_chatgpt_to_md.py claude_conversations.json --service claude --mode per_month -o out_md
+# デフォルト: obsidianディレクトリに出力
+python export_chatgpt_to_md.py claude_conversations.json --service claude --mode per_month
+
+# カスタム出力ディレクトリを指定する場合
+python export_chatgpt_to_md.py claude_conversations.json --service claude --mode per_month -o custom_output
 ```
 
 ##### チャットごとに1ファイルで出力する場合
 
 ```bash
-python export_chatgpt_to_md.py claude_conversations.json --service claude --mode per_chat -o out_md
+# デフォルト: obsidianディレクトリに出力
+python export_chatgpt_to_md.py claude_conversations.json --service claude --mode per_chat
+
+# カスタム出力ディレクトリを指定する場合
+python export_chatgpt_to_md.py claude_conversations.json --service claude --mode per_chat -o custom_output
 ```
 
 ### Claudeの会話履歴のエクスポート方法
@@ -132,42 +153,50 @@ Windowsでは、PowerShellまたはコマンドプロンプトで以下のよう
 **ChatGPT - 月ごと（YYYY-MM）**
 
 ```powershell
-py .\export_chatgpt_to_md.py .\conversations.json --service chatgpt --mode per_month -o .\out_md
+# デフォルト: obsidianディレクトリに出力
+py .\export_chatgpt_to_md.py .\conversations.json --service chatgpt --mode per_month
+
+# カスタム出力ディレクトリを指定する場合
+py .\export_chatgpt_to_md.py .\conversations.json --service chatgpt --mode per_month -o .\custom_output
 ```
 
 または、シェルスクリプトを使用する場合（Git BashやWSLを使用）：
 
 ```bash
+# デフォルト: obsidianディレクトリに出力
 ./export-chatgpt.sh conversations.json
 ```
 
 **ChatGPT - チャットごと**
 
 ```powershell
-py .\export_chatgpt_to_md.py .\conversations.json --service chatgpt --mode per_chat -o out_md
+# デフォルト: obsidianディレクトリに出力
+py .\export_chatgpt_to_md.py .\conversations.json --service chatgpt --mode per_chat
 ```
 
 **Claude - 月ごと（YYYY-MM）**
 
 ```powershell
-py .\export_chatgpt_to_md.py .\claude_conversations.json --service claude --mode per_month -o .\out_md
+# デフォルト: obsidianディレクトリに出力
+py .\export_chatgpt_to_md.py .\claude_conversations.json --service claude --mode per_month
 ```
 
 **Claude - チャットごと**
 
 ```powershell
-py .\export_chatgpt_to_md.py .\claude_conversations.json --service claude --mode per_chat -o out_md
+# デフォルト: obsidianディレクトリに出力
+py .\export_chatgpt_to_md.py .\claude_conversations.json --service claude --mode per_chat
 ```
 
 ## 出力例
 
 ### per_monthの場合
 
-`--mode per_month` の場合、月単位のファイルができます。
+`--mode per_month` の場合、月単位のファイルができます（デフォルト出力先: `obsidian`ディレクトリ）。
 
 **ChatGPTの場合:**
 ```
-out_md/
+obsidian/
   2025-12_chatgpt_bundle.md
   2026-01_chatgpt_bundle.md
   ...
@@ -175,7 +204,7 @@ out_md/
 
 **Claudeの場合:**
 ```
-out_md/
+obsidian/
   2025-12_claude_bundle.md
   2026-01_claude_bundle.md
   ...
@@ -185,10 +214,10 @@ out_md/
 
 ### per_chatの場合
 
-チャット履歴ごとに1ファイル出力します。
+チャット履歴ごとに1ファイル出力します（デフォルト出力先: `obsidian`ディレクトリ）。
 
 ```
-out_md/
+obsidian/
   20260103_Chatタイトル_ab12cd34.md
   20251230_他のChatタイトル_ef56gh78.md
   ...
