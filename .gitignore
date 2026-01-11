@@ -1,7 +1,9 @@
 # 出力ディレクトリ
 out_md/
 output/
+# 出力されたMarkdownファイルを除外（README.mdは含める）
 *.md
+!README.md
 
 # 入力ファイル（個人情報を含むため）
 conversations.json
